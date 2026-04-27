@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DinePilot AI — Intelligence for restaurants</title>
+<style>
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --surface-2: #fbfaf6;
+    --border: #e8e5df;
+    --border-strong: #d6d2c8;
+    --ink: #1a1d1f;
+    --ink-soft: #4f5559;
+    --ink-muted: #8a9095;
+    --accent: #2c5f4e;
+    --accent-soft: #e5eee9;
+    --accent-dark: #1e4538;
+    --gold: #b08642;
+    --gold-soft: #f1e9d8;
+    --success: #2e7d5b;
+    --success-soft: #e1f1e8;
+    --warn: #c47f2e;
+    --warn-soft: #f6e9d4;
+    --danger: #b24a3d;
+    --danger-soft: #f5e2df;
+    --shadow-sm: 0 1px 2px rgba(20,22,25,0.04);
+    --shadow: 0 2px 6px rgba(20,22,25,0.05), 0 1px 2px rgba(20,22,25,0.04);
+    --shadow-lg: 0 16px 40px rgba(20,22,25,0.10), 0 4px 12px rgba(20,22,25,0.06);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-lg: 16px;
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.5; }
+  button { font-family: inherit; cursor: pointer; }
+  input, select { font-family: inherit; font-size: 14px; }
+
+  /* ========================= APP SHELL ========================= */
+  .app { min-height: 100vh; display: flex; flex-direction: column; }
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; }
+
+  /* ========================= SCREEN 1 — LANDING / LOGIN ========================= */
+  #screen-landing {
+    align-items: stretch;
+    background: linear-gradient(180deg, #f7f6f2 0%, #efece4 100%);
+  }
+  .landing-wrap {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 64px;
+    max-width: 1180px;
+    margin: auto;
+    padding: 80px 48px;
+    width: 100%;
+    align-items: center;
+  }
+  .brand-row { display: flex; align-items: center; gap: 10px; margin-bottom: 36px; }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 14px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);
+  }
+  .brand-mark::after {
+    content: ""; width: 8px; height: 8px; background: var(--gold); border-radius: 2px;
+  }
+  .brand-name { font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
+
+  .hero h1 {
+    font-size: 42px; line-height: 1.12; letter-spacing: -0.02em;
+    margin: 0 0 20px; font-weight: 600;
+  }
+  .hero h1 .accent { color: var(--accent); }
+  .hero .lede {
+    font-size: 17px; color: var(--ink-soft); max-width: 520px; margin: 0 0 24px;
+  }
+  .addon-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px; background: var(--accent-soft); color: var(--accent);
+    border-radius: 999px; font-size: 12px; font-weight: 500; margin-bottom: 20px;
+  }
+  .addon-badge::before { content: ""; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; }
+  .hero .explainer {
+    border-left: 3px solid var(--gold); padding: 2px 0 2px 14px; margin: 20px 0 0;
+    color: var(--ink-soft); font-size: 14px; max-width: 480px;
+  }
+  .integrations-strip {
+    margin-top: 32px; font-size: 12px; color: var(--ink-muted);
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .integrations-strip .logos { display: flex; gap: 10px; flex-wrap: wrap; }
+  .integrations-strip .logos span {
+    padding: 4px 10px; background: #fff; border: 1px solid var(--border);
+    border-radius: 6px; font-size: 11.5px; color: var(--ink-soft); font-weight: 500;
+  }
+
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    box-shadow: var(--shadow-lg);
+  }
+  .login-card h2 { margin: 0 0 6px; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .login-card .sub { color: var(--ink-muted); font-size: 13px; margin-bottom: 22px; }
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .field label { font-size: 12px; color: var(--ink-soft); font-weight: 500; }
+  .input, .select {
+    padding: 11px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--ink); transition: border-color 0.15s, box-shadow 0.15s;
+    width: 100%;
+  }
+  .input:focus, .select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 11px 18px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--surface); color: var(--ink); font-weight: 500; font-size: 14px;
+    transition: all 0.15s ease; text-decoration: none;
+  }
+  .btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  .btn.primary:disabled { background: #cbd5cf; border-color: #cbd5cf; cursor: not-allowed; color: #fff; }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--accent); padding: 6px 10px; }
+  .btn.ghost:hover { background: var(--accent-soft); }
+  .btn.block { width: 100%; }
+  .btn.sm { padding: 7px 12px; font-size: 12.5px; }
+  .btn.lg { padding: 14px 22px; font-size: 15px; }
+
+  .login-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  .divider { display: flex; align-items: center; gap: 10px; color: var(--ink-muted); font-size: 12px; margin: 16px 0; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+  .login-foot { text-align: center; color: var(--ink-muted); font-size: 12px; margin-top: 14px; }
+  .login-foot a { color: var(--accent); text-decoration: none; font-weight: 500; }
+
+  /* ========================= APP (screens 2–7 share shell after login) ========================= */
+  .app-shell { display: flex; width: 100%; min-height: 100vh; }
+  .sidebar {
+    width: 232px; flex-shrink: 0;
+    background: var(--surface); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; padding: 20px 14px;
+  }
+  .sidebar .brand-row { margin-bottom: 24px; padding: 0 6px; }
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: var(--radius-sm);
+    color: var(--ink-soft); font-size: 13.5px; font-weight: 500;
+    cursor: pointer; transition: background 0.15s, color 0.15s;
+    background: none; border: none; text-align: left; width: 100%;
+  }
+  .nav-item:hover { background: var(--surface-2); color: var(--ink); }
+  .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .nav-item .ic { width: 16px; height: 16px; display: inline-flex; }
+  .nav-section-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); padding: 16px 10px 6px; font-weight: 600; }
+  .sidebar-foot {
+    margin-top: auto; padding: 12px; background: var(--surface-2); border-radius: var(--radius-sm);
+    font-size: 12px; color: var(--ink-soft);
+  }
+  .sidebar-foot .venue-name { color: var(--ink); font-weight: 600; font-size: 13px; }
+  .sidebar-foot .venue-sub { margin-top: 2px; font-size: 11.5px; color: var(--ink-muted); }
+
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 32px; border-bottom: 1px solid var(--border); background: var(--surface);
+  }
+  .topbar h1 { font-size: 18px; margin: 0; font-weight: 600; letter-spacing: -0.01em; }
+  .topbar .sub { color: var(--ink-muted); font-size: 12.5px; margin-top: 2px; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft);
+    color: var(--accent); display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 12px;
+  }
+
+  .mobile-menu {
+    position: absolute; top: calc(100% + 8px); right: 0; min-width: 190px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lg); padding: 6px; z-index: 30;
+    opacity: 0; pointer-events: none; transform: translateY(-4px); transition: all 0.15s ease;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .mobile-menu.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .mobile-menu-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    background: none; border: none; border-radius: 6px; font-size: 13.5px;
+    color: var(--ink); text-align: left; cursor: pointer;
+  }
+  .mobile-menu-item:hover { background: var(--surface-2); }
+  .mobile-menu-item .ic-svg { color: var(--ink-soft); }
+
+  .content { padding: 32px; flex: 1; overflow-y: auto; max-width: 1280px; width: 100%; margin: 0 auto; }
+
+  /* ========================= SCREEN 2 — ONBOARDING ========================= */
+  .onboard-center {
+    max-width: 520px; margin: 60px auto; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 40px; box-shadow: var(--shadow);
+  }
+  .step-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; background: var(--accent-soft); color: var(--accent);
+    border-radius: 999px; font-size: 11.5px; font-weight: 500; margin-bottom: 12px;
+  }
+  .onboard-center h2 { margin: 0 0 6px; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .onboard-center .sub { color: var(--ink-muted); margin-bottom: 26px; }
+
+  /* ========================= SCREEN 3 — DATA CONNECTION ========================= */
+  .connect-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px; margin-bottom: 20px;
+  }
+  .connect-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 10px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .connect-card.connected { border-color: var(--success); background: var(--success-soft); }
+  .connect-card .card-top { display: flex; justify-content: space-between; align-items: start; }
+  .connect-card h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .connect-card .card-desc { color: var(--ink-soft); font-size: 12.5px; line-height: 1.45; }
+  .connect-card .logo-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 8px; }
+  .connect-card .logo-pill {
+    font-size: 11px; padding: 3px 8px; background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 6px; color: var(--ink-soft);
+  }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+    background: var(--surface-2); color: var(--ink-muted); border: 1px solid var(--border);
+  }
+  .status-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .status-pill.connected { background: var(--success-soft); color: var(--success); border-color: transparent; }
+  .status-pill.available { background: var(--gold-soft); color: var(--gold); border-color: transparent; }
+  .manual-upload {
+    border: 2px dashed var(--border-strong); padding: 20px; border-radius: var(--radius);
+    text-align: center; color: var(--ink-muted); font-size: 13px; background: var(--surface-2);
+  }
+  .manual-upload strong { color: var(--ink); font-weight: 600; }
+
+  .demo-banner {
+    display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(90deg, var(--gold-soft), #fbf6ea);
+    border: 1px solid #e8dcc0; padding: 16px 20px; border-radius: var(--radius);
+    margin-bottom: 20px; gap: 14px; flex-wrap: wrap;
+  }
+  .demo-banner .b-txt { font-size: 13.5px; }
+  .demo-banner .b-txt strong { color: var(--ink); }
+  .demo-banner .b-txt .mini { color: var(--ink-soft); display: block; margin-top: 2px; font-size: 12px; }
+  .demo-banner .btn { background: var(--gold); color: #fff; border-color: var(--gold); }
+  .demo-banner .btn:hover { filter: brightness(0.95); }
+
+  .connect-foot {
+    display: flex; justify-content: space-between; align-items: center; margin-top: 24px;
+    padding-top: 20px; border-top: 1px solid var(--border);
+  }
+
+  /* ========================= SCREEN 4 — DASHBOARD ========================= */
+  .greeting-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 16px; }
+  .greeting h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .greeting .sub { color: var(--ink-muted); font-size: 13px; margin-top: 2px; }
+  .greeting-actions { display: flex; gap: 8px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; cursor: pointer; transition: all 0.15s ease; position: relative;
+  }
+  .kpi-card:hover { border-color: var(--accent); box-shadow: var(--shadow); transform: translateY(-1px); }
+  .kpi-card .k-label { font-size: 12px; color: var(--ink-muted); font-weight: 500; margin-bottom: 8px; }
+  .kpi-card .k-value { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .kpi-card .k-delta { font-size: 12px; font-weight: 500; margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; }
+  .kpi-card .k-delta.up { color: var(--success); }
+  .kpi-card .k-delta.down-good { color: var(--success); }
+  .kpi-card .k-delta.down { color: var(--danger); }
+  .kpi-card .spark { margin-top: 10px; height: 32px; width: 100%; }
+
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 0 12px; }
+  .section-head h3 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.005em; }
+  .section-head .link { color: var(--accent); font-size: 13px; font-weight: 500; cursor: pointer; background: none; border: none; }
+
+  .rec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 28px; }
+  .rec-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; cursor: pointer; transition: all 0.15s ease;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .rec-card:hover { border-color: var(--accent); box-shadow: var(--shadow); transform: translateY(-1px); }
+  .priority-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+  }
+  .priority-pill.high { background: var(--danger-soft); color: var(--danger); }
+  .priority-pill.med { background: var(--warn-soft); color: var(--warn); }
+  .priority-pill.low { background: var(--surface-2); color: var(--ink-soft); }
+  .priority-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .rec-card h4 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3; }
+  .rec-card .rec-desc { font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
+  .rec-card .rec-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--ink-muted); margin-top: 4px; }
+  .rec-card .view-action { color: var(--accent); font-weight: 600; }
+
+  .trend-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px; margin-bottom: 20px;
+  }
+  .trend-card .t-title { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .trend-card h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .trend-card .t-sub { color: var(--ink-muted); font-size: 12.5px; margin-bottom: 16px; }
+  .trend-card .up-pill { color: var(--success); font-weight: 600; font-size: 12.5px; }
+
+  /* ========================= SCREEN 5 — AI CHAT ========================= */
+  .chat-wrap {
+    display: grid; grid-template-columns: 1fr; gap: 20px;
+    max-width: 820px; margin: 0 auto; width: 100%;
+  }
+  .chat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column;
+    min-height: 600px;
+  }
+  .chat-head {
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .chat-head .pilot-avatar {
+    width: 32px; height: 32px; border-radius: 8px; background: var(--accent);
+    display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700;
+    position: relative;
+  }
+  .chat-head .pilot-avatar::after {
+    content: ""; position: absolute; bottom: -2px; right: -2px; width: 8px; height: 8px;
+    border-radius: 50%; background: var(--success); border: 2px solid #fff;
+  }
+  .chat-head .h-txt h3 { margin: 0; font-size: 14.5px; }
+  .chat-head .h-txt .s { font-size: 11.5px; color: var(--ink-muted); }
+  .chat-body {
+    flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 14px;
+    overflow-y: auto; background: var(--surface-2);
+  }
+  .msg { display: flex; gap: 10px; max-width: 85%; }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .msg .bubble {
+    padding: 12px 14px; border-radius: 12px; font-size: 13.5px; line-height: 1.55;
+  }
+  .msg.ai .bubble { background: var(--surface); border: 1px solid var(--border); color: var(--ink); }
+  .msg.user .bubble { background: var(--accent); color: #fff; }
+  .msg .mini-meta { font-size: 11px; color: var(--ink-muted); margin-top: 6px; }
+  .msg .action-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--accent); background: transparent; border: none;
+    padding: 4px 0; cursor: pointer; font-weight: 500; margin-top: 6px;
+  }
+  .msg .action-btn:hover { text-decoration: underline; }
+
+  .suggested {
+    padding: 14px 20px; border-top: 1px solid var(--border); background: var(--surface);
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .chip {
+    padding: 7px 12px; border: 1px solid var(--border); border-radius: 999px;
+    background: var(--surface); font-size: 12.5px; color: var(--ink-soft); cursor: pointer;
+    transition: all 0.15s;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  .chat-input {
+    padding: 14px 20px; border-top: 1px solid var(--border); background: var(--surface);
+    display: flex; gap: 8px;
+  }
+  .chat-input input {
+    flex: 1; padding: 10px 14px; border: 1px solid var(--border); border-radius: 999px;
+    font-size: 13.5px; background: var(--surface-2);
+  }
+  .chat-input input:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+
+  /* ========================= SCREEN 6 — ACTIONS ========================= */
+  .actions-progress {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 22px; margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  }
+  .progress-bar { flex: 1; min-width: 180px; height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .progress-fill { height: 100%; background: var(--accent); transition: width 0.4s ease; }
+  .progress-txt { font-size: 13px; color: var(--ink-soft); }
+  .progress-txt strong { color: var(--ink); font-weight: 600; }
+
+  .filter-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .filter-chip {
+    padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px;
+    background: var(--surface); font-size: 12.5px; color: var(--ink-soft); cursor: pointer;
+  }
+  .filter-chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .action-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .action-row {
+    display: grid; grid-template-columns: 1fr 100px 200px 130px;
+    gap: 14px; padding: 16px 20px; align-items: center; border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  .action-row:last-child { border-bottom: none; }
+  .action-row:hover { background: var(--surface-2); }
+  .action-row.highlight { background: var(--accent-soft); }
+  .action-title { display: flex; flex-direction: column; gap: 3px; }
+  .action-title h4 { margin: 0; font-size: 14px; font-weight: 600; }
+  .action-title .sub { color: var(--ink-muted); font-size: 12px; }
+  .impact-val { font-size: 12.5px; font-weight: 600; color: var(--success); }
+  .status-select {
+    padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+    background: var(--surface); font-size: 12.5px; color: var(--ink); width: 100%;
+  }
+  .status-select.done { background: var(--success-soft); color: var(--success); border-color: transparent; font-weight: 600; }
+  .status-select.progress { background: var(--warn-soft); color: var(--warn); border-color: transparent; font-weight: 600; }
+
+  /* ========================= SCREEN 7 — RESULTS ========================= */
+  .impact-hero {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color: #fff; border-radius: var(--radius-lg); padding: 28px; margin-bottom: 20px;
+  }
+  .impact-hero .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.75; font-weight: 600; }
+  .impact-hero h2 { margin: 6px 0 10px; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
+  .impact-hero p { margin: 0; opacity: 0.9; font-size: 14px; line-height: 1.6; max-width: 640px; }
+
+  .ba-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px; margin-bottom: 20px;
+  }
+  .ba-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px;
+  }
+  .ba-card .k-label { font-size: 12px; color: var(--ink-muted); font-weight: 500; margin-bottom: 10px; }
+  .ba-row { display: flex; align-items: baseline; gap: 14px; }
+  .ba-row .before { color: var(--ink-muted); font-size: 15px; text-decoration: line-through; font-variant-numeric: tabular-nums; }
+  .ba-row .arrow { color: var(--ink-muted); }
+  .ba-row .after { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .ba-card .delta { margin-top: 8px; font-size: 12.5px; color: var(--success); font-weight: 600; }
+
+  .summary-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 22px; margin-bottom: 20px;
+  }
+  .summary-card h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+  .summary-card .sub { color: var(--ink-muted); font-size: 12.5px; margin-bottom: 14px; }
+  .summary-card .bullet { display: flex; gap: 10px; padding: 8px 0; font-size: 13.5px; color: var(--ink-soft); line-height: 1.5; }
+  .summary-card .bullet::before { content: ""; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; margin-top: 8px; flex-shrink: 0; }
+
+  .impact-note {
+    background: var(--gold-soft); border: 1px solid #e8dcc0;
+    border-radius: var(--radius); padding: 16px 18px; margin-bottom: 20px;
+    font-size: 13.5px; color: var(--ink-soft); line-height: 1.55;
+  }
+  .impact-note strong { color: var(--ink); }
+
+  .results-cta {
+    display: flex; gap: 10px; margin-top: 8px;
+  }
+
+  /* ========================= SLIDE-IN PANEL (KPI explain) ========================= */
+  .panel-overlay {
+    position: fixed; inset: 0; background: rgba(20,22,25,0.35); opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease; z-index: 50;
+  }
+  .panel-overlay.open { opacity: 1; pointer-events: auto; }
+  .side-panel {
+    position: fixed; top: 0; right: 0; height: 100vh; width: 420px; max-width: 92vw;
+    background: var(--surface); border-left: 1px solid var(--border); z-index: 60;
+    transform: translateX(100%); transition: transform 0.25s ease;
+    display: flex; flex-direction: column; box-shadow: var(--shadow-lg);
+  }
+  .side-panel.open { transform: translateX(0); }
+  .panel-head {
+    padding: 20px 24px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: start;
+  }
+  .panel-head h3 { margin: 0; font-size: 17px; font-weight: 600; }
+  .panel-head .ic-close {
+    width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: var(--ink-soft);
+  }
+  .panel-body { padding: 24px; overflow-y: auto; flex: 1; }
+  .panel-body .big-val { font-size: 34px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .panel-body .big-delta { color: var(--success); font-size: 13px; font-weight: 600; margin-bottom: 18px; }
+  .panel-body p { color: var(--ink-soft); font-size: 13.5px; line-height: 1.6; }
+  .panel-body .calc {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 14px; font-size: 12.5px; color: var(--ink-soft); font-family: 'IBM Plex Mono', monospace; line-height: 1.6;
+    margin: 14px 0;
+  }
+  .panel-body h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); margin: 22px 0 8px; font-weight: 600; }
+
+  /* ========================= TOAST ========================= */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 999px;
+    font-size: 13px; opacity: 0; pointer-events: none; transition: all 0.25s ease;
+    z-index: 100; box-shadow: var(--shadow-lg);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .ic-svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ========================= BOTTOM TAB BAR (mobile/tablet) ========================= */
+  .bottom-tab-bar {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) 4px;
+    z-index: 40;
+    justify-content: space-around;
+    align-items: stretch;
+    box-shadow: 0 -2px 8px rgba(20,22,25,0.04);
+  }
+  .bottom-tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 8px 4px;
+    border-radius: 8px;
+    color: var(--ink-muted);
+    background: none;
+    border: none;
+    font-size: 10.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.15s;
+    min-width: 0;
+  }
+  .bottom-tab .ic-svg { width: 22px; height: 22px; stroke-width: 1.75; }
+  .bottom-tab.active { color: var(--accent); }
+  .bottom-tab.active .ic-svg { stroke-width: 2.25; }
+  .bottom-tab .tab-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+  .mobile-only { display: none !important; }
+
+  /* ========================= RESPONSIVE — TABLET (iPad primary) ========================= */
+  @media (max-width: 1100px) {
+    .sidebar { display: none; }
+    .bottom-tab-bar { display: flex; }
+    .content { padding: 28px 28px 96px; }
+    .mobile-only { display: inline-flex !important; }
+    .desktop-only { display: none !important; }
+    .topbar { padding: 14px 24px; }
+    .topbar-right .btn.desktop-only { display: none !important; }
+    /* KPI / rec grids already use auto-fit, so they flow naturally */
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .rec-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .ba-grid { grid-template-columns: repeat(2, 1fr); }
+    /* Side panel: still slides from right on tablet */
+    .side-panel { width: 460px; }
+  }
+
+  /* ========================= RESPONSIVE — SMALL TABLET / LARGE PHONE ========================= */
+  @media (max-width: 900px) {
+    .landing-wrap { grid-template-columns: 1fr; padding: 40px 24px; gap: 28px; }
+    .hero h1 { font-size: 34px; }
+    .hero .lede { font-size: 15.5px; }
+    .content { padding: 24px 22px 96px; }
+    .topbar { padding: 12px 20px; }
+    .topbar h1 { font-size: 16px; }
+    .topbar .sub { font-size: 11.5px; }
+    .onboard-center { margin: 24px auto; padding: 28px; }
+    .impact-hero { padding: 22px; }
+    .impact-hero h2 { font-size: 20px; }
+    .impact-hero p { font-size: 13.5px; }
+    .chat-card { min-height: calc(100vh - 180px); border-radius: var(--radius); }
+    /* Action rows: stack title/priority/impact, keep status as wide control */
+    .action-row {
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .action-row .action-title { grid-column: 1 / -1; }
+    .action-row .status-select { font-size: 13px; padding: 8px 10px; }
+  }
+
+  /* ========================= RESPONSIVE — PHONE ========================= */
+  @media (max-width: 600px) {
+    .content { padding: 18px 16px 96px; }
+    .topbar { padding: 12px 16px; }
+    .topbar h1 { font-size: 15px; }
+
+    /* Dashboard greeting stacks */
+    .greeting-row { flex-direction: column; align-items: stretch; }
+    .greeting-actions { display: flex; gap: 8px; }
+    .greeting-actions .btn { flex: 1; }
+
+    /* KPI: 2 across on phone */
+    .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi-card { padding: 14px; }
+    .kpi-card .k-value { font-size: 22px; }
+    .kpi-card .k-label { font-size: 11px; }
+    .kpi-card .k-delta { font-size: 11px; }
+    .kpi-card .spark { height: 24px; margin-top: 8px; }
+
+    /* Recommendations stack */
+    .rec-grid { grid-template-columns: 1fr; gap: 10px; }
+    .rec-card { padding: 16px; }
+
+    /* Before/After: 2 across */
+    .ba-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ba-card { padding: 14px; }
+    .ba-row .after { font-size: 18px; }
+    .ba-row .before { font-size: 13px; }
+
+    /* Data connection stacks */
+    .connect-grid { grid-template-columns: 1fr; }
+    .demo-banner { flex-direction: column; align-items: stretch; }
+    .demo-banner .btn { width: 100%; }
+    .connect-foot { flex-direction: column-reverse; gap: 10px; align-items: stretch; }
+    .connect-foot .btn { width: 100%; }
+
+    /* Filter row becomes horizontally scrollable */
+    .filter-row { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .filter-chip { flex-shrink: 0; }
+
+    /* Action row stacks fully */
+    .action-row { grid-template-columns: 1fr; padding: 14px 16px; }
+    .action-row .action-title { grid-column: auto; }
+    .action-row > div:not(.action-title) { display: inline-flex; align-items: center; gap: 8px; }
+
+    /* Chat fills the viewport */
+    .chat-wrap { padding: 0; }
+    .chat-card { min-height: calc(100vh - 170px); border-radius: var(--radius); }
+    .suggested { padding: 10px 14px; gap: 6px; }
+    .chip { font-size: 12px; padding: 6px 10px; }
+    .chat-input { padding: 10px 14px; }
+
+    /* Landing / login */
+    .landing-wrap { padding: 32px 16px; gap: 24px; }
+    .hero h1 { font-size: 28px; line-height: 1.15; }
+    .hero .lede { font-size: 14.5px; }
+    .login-card { padding: 22px; }
+    .login-card h2 { font-size: 18px; }
+
+    /* Onboarding card */
+    .onboard-center { margin: 16px auto; padding: 22px; border-radius: var(--radius); }
+
+    /* Impact hero tighter */
+    .impact-hero { padding: 18px; border-radius: var(--radius); }
+    .impact-hero h2 { font-size: 17px; }
+    .impact-hero .eyebrow { font-size: 11px; }
+    .impact-hero p { font-size: 13px; }
+
+    /* Side panel becomes bottom sheet */
+    .side-panel {
+      top: auto;
+      bottom: 0;
+      right: 0;
+      left: 0;
+      width: 100%;
+      max-width: none;
+      height: 85vh;
+      border-left: none;
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      transform: translateY(100%);
+    }
+    .side-panel.open { transform: translateY(0); }
+    .panel-head { padding: 16px 20px; }
+    .panel-body { padding: 20px; }
+  }
+
+  /* ========================= RESPONSIVE — SMALL PHONE ========================= */
+  @media (max-width: 380px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+    .ba-grid { grid-template-columns: 1fr; }
+    .bottom-tab { font-size: 9.5px; padding: 6px 2px; }
+  }
+
+  /* Larger tap targets on touch devices */
+  @media (hover: none) and (pointer: coarse) {
+    .btn { min-height: 44px; }
+    .btn.sm { min-height: 38px; }
+    .nav-item { padding: 12px 10px; }
+    .kpi-card, .rec-card { min-height: 120px; }
+    .chip, .filter-chip { min-height: 36px; display: inline-flex; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ========================= SCREEN 1 — LANDING / LOGIN ========================= -->
+  <div class="screen active" id="screen-landing">
+    <div class="landing-wrap">
+      <div class="hero">
+        <div class="brand-row">
+          <div class="brand-mark">D</div>
+          <div class="brand-name">DinePilot AI</div>
+        </div>
+        <span class="addon-badge">AI add-on · no system replacement</span>
+        <h1>AI intelligence for restaurants, built on top of the <span class="accent">systems you already use</span>.</h1>
+        <p class="lede">Connect your POS, reservation, and CRM tools to uncover guest trends, reduce churn, and improve repeat revenue.</p>
+        <div class="explainer">
+          DinePilot AI doesn't replace your tools. It plugs into them, learns your venue, and tells you what to do next.
+        </div>
+        <div class="integrations-strip">
+          <span>Works with</span>
+          <div class="logos">
+            <span>Toast</span><span>Square</span><span>Lightspeed</span>
+            <span>OpenTable</span><span>SevenRooms</span><span>Mailchimp</span>
+          </div>
+        </div>
+      </div>
+      <div class="login-card">
+        <h2>Welcome</h2>
+        <div class="sub">Log in to your DinePilot AI account</div>
+        <div class="field">
+          <label>Work email</label>
+          <input class="input" type="email" placeholder="you@venue.com" value="diana@lunabistro.ro">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input class="input" type="password" placeholder="••••••••" value="demopassword">
+        </div>
+        <div class="login-actions">
+          <button class="btn primary block lg" onclick="goto('onboarding')">Sign Up</button>
+          <button class="btn block" onclick="goto('onboarding')">Log In</button>
+        </div>
+        <div class="divider">or</div>
+        <button class="btn ghost block" onclick="goto('onboarding')">View Demo →</button>
+        <div class="login-foot">Built for restaurant owners and managers.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================= APP SHELL (screens 2-7) ========================= -->
+  <div class="screen" id="screen-app">
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-row">
+          <div class="brand-mark">D</div>
+          <div class="brand-name">DinePilot AI</div>
+        </div>
+        <div class="nav">
+          <button class="nav-item" data-nav="dashboard" onclick="navigate('dashboard')">
+            <svg class="ic-svg ic" viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+            Dashboard
+          </button>
+          <button class="nav-item" data-nav="chat" onclick="navigate('chat')">
+            <svg class="ic-svg ic" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+            AI Assistant
+          </button>
+          <button class="nav-item" data-nav="actions" onclick="navigate('actions')">
+            <svg class="ic-svg ic" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+            Actions
+          </button>
+          <button class="nav-item" data-nav="results" onclick="navigate('results')">
+            <svg class="ic-svg ic" viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l4-4 4 4 6-6"/></svg>
+            Results
+          </button>
+          <div class="nav-section-label">Setup</div>
+          <button class="nav-item" data-nav="onboarding" onclick="navigate('onboarding')">
+            <svg class="ic-svg ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
+            Venue profile
+          </button>
+          <button class="nav-item" data-nav="connect" onclick="navigate('connect')">
+            <svg class="ic-svg ic" viewBox="0 0 24 24"><path d="M10 14L4 20M14 10l6-6M15 15l6 6M9 9L3 3M15 9h6v-6M9 15H3v6"/></svg>
+            Data sources
+          </button>
+        </div>
+        <div class="sidebar-foot">
+          <div class="venue-name" id="sb-venue-name">Luna Bistro</div>
+          <div class="venue-sub" id="sb-venue-role">Bistro · Restaurant Manager</div>
+        </div>
+      </aside>
+
+      <div class="main">
+        <div class="topbar">
+          <div>
+            <h1 id="tb-title">Set up your venue</h1>
+            <div class="sub" id="tb-sub">Step 1 of 2 · Tell us a few basics so we can personalize your dashboard</div>
+          </div>
+          <div class="topbar-right">
+            <button class="btn sm desktop-only" onclick="navigate('chat')">AI Assistant</button>
+            <div class="mobile-menu-wrap mobile-only" style="position:relative;">
+              <button class="btn sm" onclick="toggleMobileMenu(event)" aria-label="Setup menu" style="padding:7px 10px;">
+                <svg class="ic-svg" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+              </button>
+              <div class="mobile-menu" id="mobile-menu">
+                <button class="mobile-menu-item" onclick="navigate('onboarding'); closeMobileMenu();">
+                  <svg class="ic-svg" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
+                  Venue profile
+                </button>
+                <button class="mobile-menu-item" onclick="navigate('connect'); closeMobileMenu();">
+                  <svg class="ic-svg" viewBox="0 0 24 24"><path d="M10 14L4 20M14 10l6-6M15 15l6 6M9 9L3 3M15 9h6v-6M9 15H3v6"/></svg>
+                  Data sources
+                </button>
+              </div>
+            </div>
+            <div class="avatar">DM</div>
+          </div>
+        </div>
+
+        <div class="content">
+
+          <!-- ========================= SCREEN 2 — ONBOARDING ========================= -->
+          <div class="view" id="view-onboarding">
+            <div class="onboard-center">
+              <div class="step-pill">Step 1 of 2</div>
+              <h2>Set up your venue</h2>
+              <div class="sub">Tell us a few basics so we can personalize your dashboard.</div>
+              <div class="field">
+                <label>Venue name</label>
+                <input id="venue-name" class="input" type="text" value="Luna Bistro">
+              </div>
+              <div class="field">
+                <label>Venue type</label>
+                <select id="venue-type" class="select">
+                  <option>Restaurant</option>
+                  <option>Café</option>
+                  <option selected>Bistro</option>
+                  <option>Bar</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Your role</label>
+                <select id="venue-role" class="select">
+                  <option>Owner</option>
+                  <option selected>Restaurant Manager</option>
+                  <option>Floor Manager</option>
+                </select>
+              </div>
+              <div style="display:flex; gap:10px; margin-top:12px;">
+                <button class="btn" onclick="goto('landing')">Back</button>
+                <button class="btn primary" style="flex:1" onclick="saveOnboarding()">Continue →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========================= SCREEN 3 — DATA CONNECTION ========================= -->
+          <div class="view" id="view-connect" style="display:none;">
+            <div class="greeting-row">
+              <div class="greeting">
+                <div class="step-pill" style="margin-bottom:8px;">Step 2 of 2</div>
+                <h2>Connect your data sources</h2>
+                <div class="sub">DinePilot AI works with the tools you already use.</div>
+              </div>
+            </div>
+
+            <div class="demo-banner">
+              <div class="b-txt">
+                <strong>Want to explore the platform instantly?</strong>
+                <span class="mini">Load a pre-built demo venue — Luna Bistro, 3 months of guest and sales data.</span>
+              </div>
+              <button class="btn" onclick="importSample()">✨ Import Sample Data</button>
+            </div>
+
+            <div class="connect-grid">
+              <div class="connect-card" data-source="pos">
+                <div class="card-top">
+                  <h3>POS System</h3>
+                  <span class="status-pill" data-status="pos">Not Connected</span>
+                </div>
+                <div class="card-desc">Sales, order mix, payment data. Read-only.</div>
+                <div class="logo-row">
+                  <span class="logo-pill">Toast</span>
+                  <span class="logo-pill">Square</span>
+                  <span class="logo-pill">Lightspeed</span>
+                </div>
+                <button class="btn sm" onclick="connectSource('pos')">Connect POS</button>
+              </div>
+              <div class="connect-card" data-source="reservation">
+                <div class="card-top">
+                  <h3>Reservation System</h3>
+                  <span class="status-pill" data-status="reservation">Not Connected</span>
+                </div>
+                <div class="card-desc">Bookings, party sizes, no-shows, seating.</div>
+                <div class="logo-row">
+                  <span class="logo-pill">OpenTable</span>
+                  <span class="logo-pill">SevenRooms</span>
+                  <span class="logo-pill">Resy</span>
+                </div>
+                <button class="btn sm" onclick="connectSource('reservation')">Connect Reservation System</button>
+              </div>
+              <div class="connect-card" data-source="crm">
+                <div class="card-top">
+                  <h3>CRM System</h3>
+                  <span class="status-pill" data-status="crm">Not Connected</span>
+                </div>
+                <div class="card-desc">Guest profiles, preferences, marketing.</div>
+                <div class="logo-row">
+                  <span class="logo-pill">Mailchimp</span>
+                  <span class="logo-pill">HubSpot</span>
+                  <span class="logo-pill">Salesforce</span>
+                </div>
+                <button class="btn sm" onclick="connectSource('crm')">Connect CRM</button>
+              </div>
+              <div class="connect-card" data-source="manual">
+                <div class="card-top">
+                  <h3>Manual Upload</h3>
+                  <span class="status-pill available" data-status="manual">Available</span>
+                </div>
+                <div class="card-desc">Drop a CSV or Excel file from your existing system.</div>
+                <div class="logo-row">
+                  <span class="logo-pill">.csv</span>
+                  <span class="logo-pill">.xlsx</span>
+                </div>
+                <button class="btn sm" onclick="connectSource('manual')">Upload CSV</button>
+              </div>
+            </div>
+
+            <div class="connect-foot">
+              <button class="btn" onclick="navigate('onboarding')">← Back</button>
+              <button id="continue-dashboard" class="btn primary" onclick="navigate('dashboard')" disabled>Continue to Dashboard →</button>
+            </div>
+          </div>
+
+          <!-- ========================= SCREEN 4 — DASHBOARD ========================= -->
+          <div class="view" id="view-dashboard" style="display:none;">
+            <div class="greeting-row">
+              <div class="greeting">
+                <h2>Good morning, Diana 👋</h2>
+                <div class="sub" id="dash-sub">Here's what matters most for Luna Bistro this week.</div>
+              </div>
+              <div class="greeting-actions">
+                <button class="btn sm">Last 7 days ▾</button>
+                <button class="btn sm primary" onclick="navigate('chat')">Open AI Assistant</button>
+              </div>
+            </div>
+
+            <div class="kpi-grid" id="kpi-grid">
+              <div class="kpi-card" onclick="openKpi('repeat')">
+                <div class="k-label">Repeat Guest Rate</div>
+                <div class="k-value">32%</div>
+                <div class="k-delta up">▲ +4 pts vs last month</div>
+                <svg class="spark" viewBox="0 0 100 32" preserveAspectRatio="none"><polyline fill="none" stroke="#2c5f4e" stroke-width="1.5" points="0,24 14,22 28,20 42,18 56,14 70,12 84,10 100,6"/></svg>
+              </div>
+              <div class="kpi-card" onclick="openKpi('churn')">
+                <div class="k-label">Guest Churn</div>
+                <div class="k-value">18%</div>
+                <div class="k-delta down-good">▼ −3 pts (better)</div>
+                <svg class="spark" viewBox="0 0 100 32" preserveAspectRatio="none"><polyline fill="none" stroke="#2c5f4e" stroke-width="1.5" points="0,8 14,10 28,13 42,15 56,18 70,20 84,22 100,24"/></svg>
+              </div>
+              <div class="kpi-card" onclick="openKpi('spend')">
+                <div class="k-label">Avg Spend / Returning Guest</div>
+                <div class="k-value">118 <span style="font-size:16px; color:var(--ink-muted); font-weight:500;">RON</span></div>
+                <div class="k-delta up">▲ +9 RON vs last month</div>
+                <svg class="spark" viewBox="0 0 100 32" preserveAspectRatio="none"><polyline fill="none" stroke="#2c5f4e" stroke-width="1.5" points="0,22 14,20 28,21 42,17 56,14 70,12 84,10 100,8"/></svg>
+              </div>
+              <div class="kpi-card" onclick="openKpi('upsell')">
+                <div class="k-label">Upsell Conversion</div>
+                <div class="k-value">14%</div>
+                <div class="k-delta up">▲ +2 pts vs last month</div>
+                <svg class="spark" viewBox="0 0 100 32" preserveAspectRatio="none"><polyline fill="none" stroke="#2c5f4e" stroke-width="1.5" points="0,26 14,24 28,22 42,20 56,18 70,14 84,12 100,8"/></svg>
+              </div>
+            </div>
+
+            <div class="section-head">
+              <h3>Top recommendations</h3>
+              <button class="link" onclick="navigate('actions')">View All Actions →</button>
+            </div>
+            <div class="rec-grid">
+              <div class="rec-card" onclick="openRecommendation('re-engage')">
+                <span class="priority-pill high">High priority</span>
+                <h4>Re-engage lapsed wine customers</h4>
+                <div class="rec-desc">23 guests haven't returned in 45+ days. 10 of them are in your top spend tier. A targeted offer can recover covers.</div>
+                <div class="rec-foot">
+                  <span>Based on 60 days of guest data</span>
+                  <span class="view-action">View Action →</span>
+                </div>
+              </div>
+              <div class="rec-card" onclick="openRecommendation('dessert')">
+                <span class="priority-pill med">Medium priority</span>
+                <h4>Test dessert upsell on Friday evenings</h4>
+                <div class="rec-desc">Returning evening guests who order wine show high dessert affinity. Best conversion window is Friday/Saturday.</div>
+                <div class="rec-foot">
+                  <span>Pattern detected · 8 weeks</span>
+                  <span class="view-action">View Action →</span>
+                </div>
+              </div>
+              <div class="rec-card" onclick="openRecommendation('vip')">
+                <span class="priority-pill high">High priority</span>
+                <h4>Prioritize service for high-value returning guests</h4>
+                <div class="rec-desc">6 bookings this week match your top spend segment. Flag them for personalized service to lift satisfaction.</div>
+                <div class="rec-foot">
+                  <span>Cross-system match · CRM + Reservations</span>
+                  <span class="view-action">View Action →</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="trend-card">
+              <div class="t-title">
+                <h3>Weekly trend</h3>
+                <span class="up-pill">Repeat rate rising · churn easing</span>
+              </div>
+              <div class="t-sub">Repeat guest rate (solid) and upsell conversion (dashed) over the last 8 weeks.</div>
+              <svg viewBox="0 0 600 160" style="width:100%; height:160px;">
+                <defs>
+                  <linearGradient id="trendFill" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stop-color="#2c5f4e" stop-opacity="0.22"/>
+                    <stop offset="100%" stop-color="#2c5f4e" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <g stroke="#e8e5df" stroke-width="1">
+                  <line x1="0" y1="40" x2="600" y2="40"/>
+                  <line x1="0" y1="80" x2="600" y2="80"/>
+                  <line x1="0" y1="120" x2="600" y2="120"/>
+                </g>
+                <polygon fill="url(#trendFill)" points="40,120 120,112 200,110 280,100 360,92 440,84 520,76 560,66 560,160 40,160"/>
+                <polyline fill="none" stroke="#2c5f4e" stroke-width="2.5" points="40,120 120,112 200,110 280,100 360,92 440,84 520,76 560,66"/>
+                <polyline fill="none" stroke="#b08642" stroke-width="2" stroke-dasharray="4 3" points="40,128 120,124 200,122 280,116 360,112 440,108 520,104 560,100"/>
+                <g fill="#2c5f4e">
+                  <circle cx="40" cy="120" r="3.5"/><circle cx="120" cy="112" r="3.5"/>
+                  <circle cx="200" cy="110" r="3.5"/><circle cx="280" cy="100" r="3.5"/>
+                  <circle cx="360" cy="92" r="3.5"/><circle cx="440" cy="84" r="3.5"/>
+                  <circle cx="520" cy="76" r="3.5"/><circle cx="560" cy="66" r="4.5"/>
+                </g>
+                <g font-size="10" fill="#9aa0a6" font-family="Inter">
+                  <text x="40" y="150" text-anchor="middle">W1</text>
+                  <text x="120" y="150" text-anchor="middle">W2</text>
+                  <text x="200" y="150" text-anchor="middle">W3</text>
+                  <text x="280" y="150" text-anchor="middle">W4</text>
+                  <text x="360" y="150" text-anchor="middle">W5</text>
+                  <text x="440" y="150" text-anchor="middle">W6</text>
+                  <text x="520" y="150" text-anchor="middle">W7</text>
+                  <text x="560" y="150" text-anchor="middle">Now</text>
+                </g>
+              </svg>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:8px;">
+              <button class="btn" onclick="navigate('chat')">Open AI Assistant</button>
+              <button class="btn" onclick="navigate('actions')">View All Actions</button>
+              <button class="btn" onclick="navigate('results')">See Results</button>
+            </div>
+          </div>
+
+          <!-- ========================= SCREEN 5 — AI CHAT ========================= -->
+          <div class="view" id="view-chat" style="display:none;">
+            <div class="chat-wrap">
+              <div class="chat-card">
+                <div class="chat-head">
+                  <div class="pilot-avatar">D</div>
+                  <div class="h-txt">
+                    <h3>AI Assistant</h3>
+                    <div class="s">Ask questions about guests, retention, churn, and revenue opportunities.</div>
+                  </div>
+                </div>
+                <div class="chat-body" id="chat-body">
+                  <div class="msg ai">
+                    <div>
+                      <div class="bubble">Hi Diana 👋 I've analysed Luna Bistro's last 60 days of POS, reservations, and CRM data. Ask me anything — or try one of the suggestions below.</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="suggested">
+                  <span class="chip" onclick="askPrompt('return')">Which guests are most likely not to return?</span>
+                  <span class="chip" onclick="askPrompt('upsell')">What upsell opportunity should we test this week?</span>
+                  <span class="chip" onclick="askPrompt('repeat')">Why is repeat guest rate decreasing?</span>
+                  <span class="chip" onclick="askPrompt('weekend')">Which bookings should we prioritize this weekend?</span>
+                </div>
+                <div class="chat-input">
+                  <input id="chat-input" type="text" placeholder="Type your question…" onkeydown="if(event.key==='Enter') sendChat()">
+                  <button class="btn primary" onclick="sendChat()">Send</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ========================= SCREEN 6 — ACTIONS ========================= -->
+          <div class="view" id="view-actions" style="display:none;">
+            <div class="greeting-row">
+              <div class="greeting">
+                <h2>Recommended Actions</h2>
+                <div class="sub">Prioritized actions based on your venue data.</div>
+              </div>
+            </div>
+
+            <div class="actions-progress">
+              <div class="progress-txt">Actions completed this week: <strong id="actions-done-count">1</strong> / <strong id="actions-total-count">4</strong></div>
+              <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:25%"></div></div>
+            </div>
+
+            <div class="filter-row">
+              <span class="filter-chip active">All</span>
+              <span class="filter-chip">High priority</span>
+              <span class="filter-chip">In progress</span>
+              <span class="filter-chip">Done</span>
+            </div>
+
+            <div class="action-list" id="action-list">
+              <!-- rows injected by JS -->
+            </div>
+          </div>
+
+          <!-- ========================= SCREEN 7 — RESULTS ========================= -->
+          <div class="view" id="view-results" style="display:none;">
+            <div class="impact-hero">
+              <div class="eyebrow">Results &amp; Monitoring · Luna Bistro</div>
+              <h2>Retention is up and average spend is climbing.</h2>
+              <p>Track how actions are affecting guest behavior and business performance. Over the last 3 weeks, DinePilot's recommendations lifted repeat rate by 4 points and added 9 RON to the average returning-guest check.</p>
+            </div>
+
+            <div class="section-head"><h3>Before vs After</h3><span class="up-pill" style="color:var(--success); font-size:12.5px; font-weight:600;">All four KPIs improved</span></div>
+            <div class="ba-grid">
+              <div class="ba-card">
+                <div class="k-label">Repeat Guest Rate</div>
+                <div class="ba-row"><span class="before">28%</span><span class="arrow">→</span><span class="after">32%</span></div>
+                <div class="delta">▲ +4 pts</div>
+              </div>
+              <div class="ba-card">
+                <div class="k-label">Guest Churn</div>
+                <div class="ba-row"><span class="before">21%</span><span class="arrow">→</span><span class="after">18%</span></div>
+                <div class="delta">▼ −3 pts (better)</div>
+              </div>
+              <div class="ba-card">
+                <div class="k-label">Avg Spend / Returning Guest</div>
+                <div class="ba-row"><span class="before">109 RON</span><span class="arrow">→</span><span class="after">118 RON</span></div>
+                <div class="delta">▲ +9 RON</div>
+              </div>
+              <div class="ba-card">
+                <div class="k-label">Upsell Conversion</div>
+                <div class="ba-row"><span class="before">12%</span><span class="arrow">→</span><span class="after">14%</span></div>
+                <div class="delta">▲ +2 pts</div>
+              </div>
+            </div>
+
+            <div class="summary-card">
+              <h3>This week's summary</h3>
+              <div class="sub">Week of Apr 17 – Apr 23 · auto-generated</div>
+              <div class="bullet"><strong>2 actions implemented</strong> — dessert upsell rollout and no-show script refresh.</div>
+              <div class="bullet">Repeat guest performance <strong>improved</strong> across all 3 weeks.</div>
+              <div class="bullet">Churn risk <strong>stabilized</strong> — no new high-value guests added to at-risk list.</div>
+              <div class="bullet">Upsell response <strong>strongest on Friday evenings</strong> (29% attach rate vs 14% baseline).</div>
+            </div>
+
+            <div class="impact-note">
+              <strong>Impact note:</strong> AI-driven actions helped improve retention and average spend over the last 3 weeks. Continue executing planned actions to sustain the momentum.
+            </div>
+
+            <div class="trend-card">
+              <div class="t-title">
+                <h3>Monthly improvement trend</h3>
+                <span class="up-pill" style="color:var(--success); font-weight:600;">+4 pts repeat rate</span>
+              </div>
+              <div class="t-sub">Repeat rate (solid) and avg spend in RON (dashed) since adopting DinePilot AI.</div>
+              <svg viewBox="0 0 600 160" style="width:100%; height:160px;">
+                <g stroke="#e8e5df" stroke-width="1">
+                  <line x1="0" y1="40" x2="600" y2="40"/>
+                  <line x1="0" y1="80" x2="600" y2="80"/>
+                  <line x1="0" y1="120" x2="600" y2="120"/>
+                </g>
+                <polyline fill="none" stroke="#2c5f4e" stroke-width="2.5" points="40,130 150,120 260,108 370,94 480,82 560,70"/>
+                <polyline fill="none" stroke="#b08642" stroke-width="2.5" stroke-dasharray="4 3" points="40,124 150,116 260,106 370,94 480,82 560,72"/>
+                <g font-size="10" fill="#9aa0a6" font-family="Inter">
+                  <text x="40" y="150" text-anchor="middle">Feb</text>
+                  <text x="150" y="150" text-anchor="middle">Mar W1</text>
+                  <text x="260" y="150" text-anchor="middle">Mar W3</text>
+                  <text x="370" y="150" text-anchor="middle">Apr W1</text>
+                  <text x="480" y="150" text-anchor="middle">Apr W3</text>
+                  <text x="560" y="150" text-anchor="middle">Now</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="results-cta">
+              <button class="btn" onclick="navigate('dashboard')">Back to Dashboard</button>
+              <button class="btn primary" onclick="navigate('chat')">Ask AI for next steps →</button>
+            </div>
+          </div>
+
+        </div><!-- /content -->
+      </div><!-- /main -->
+
+      <!-- ========================= BOTTOM TAB BAR (mobile/tablet) ========================= -->
+      <nav class="bottom-tab-bar">
+        <button class="bottom-tab" data-tab="dashboard" onclick="navigate('dashboard')">
+          <svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+          <span class="tab-label">Dashboard</span>
+        </button>
+        <button class="bottom-tab" data-tab="chat" onclick="navigate('chat')">
+          <svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+          <span class="tab-label">AI Assistant</span>
+        </button>
+        <button class="bottom-tab" data-tab="actions" onclick="navigate('actions')">
+          <svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          <span class="tab-label">Actions</span>
+        </button>
+        <button class="bottom-tab" data-tab="results" onclick="navigate('results')">
+          <svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18M7 14l4-4 4 4 6-6"/></svg>
+          <span class="tab-label">Results</span>
+        </button>
+      </nav>
+
+    </div><!-- /app-shell -->
+  </div><!-- /screen-app -->
+
+</div><!-- /app -->
+
+<!-- ========================= KPI SIDE PANEL ========================= -->
+<div class="panel-overlay" id="panel-overlay" onclick="closePanel()"></div>
+<aside class="side-panel" id="side-panel">
+  <div class="panel-head">
+    <h3 id="panel-title">Metric</h3>
+    <button class="ic-close" onclick="closePanel()">✕</button>
+  </div>
+  <div class="panel-body" id="panel-body"></div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   Prototype state + navigation
+   ========================================================= */
+const state = {
+  sourcesConnected: { pos: false, reservation: false, crm: false, manual: false },
+  actions: [
+    { id: 'a1', title: 'Re-engage 10 high-value lapsed guests', sub: '23 flagged · top 10 prioritized', priority: 'high', impact: 'Increase repeat visits',           status: 'planned' },
+    { id: 'a2', title: 'Test dessert upsell on Friday evening',  sub: 'Wine + dessert pairing pilot',   priority: 'med',  impact: 'Increase avg spend',                status: 'done' },
+    { id: 'a3', title: 'Flag 6 high-value reservations for personalized service', sub: 'Match to top spend segment', priority: 'high', impact: 'Improve retention + guest satisfaction', status: 'planned' },
+    { id: 'a4', title: 'Review lunch churn segment mid-week',    sub: 'Tuesdays & Wednesdays',          priority: 'low',  impact: 'Reduce weekday churn',              status: 'planned' },
+  ],
+};
+
+function goto(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  if (screen === 'landing') {
+    document.getElementById('screen-landing').classList.add('active');
+  } else {
+    document.getElementById('screen-app').classList.add('active');
+    navigate(screen);
+  }
+  window.scrollTo(0, 0);
+}
+
+function navigate(view) {
+  document.querySelectorAll('.view').forEach(v => v.style.display = 'none');
+  document.getElementById('view-' + view).style.display = 'block';
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.nav === view));
+  document.querySelectorAll('.bottom-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === view));
+
+  const titles = {
+    onboarding: { t: 'Set up your venue', s: 'Step 1 of 2 · Tell us a few basics so we can personalize your dashboard' },
+    connect:    { t: 'Connect your data sources',  s: 'Step 2 of 2 · DinePilot AI works with the tools you already use' },
+    dashboard:  { t: 'Dashboard',     s: 'Weekly overview for Luna Bistro · updated daily' },
+    chat:       { t: 'AI Assistant',     s: 'Ask questions about guests, retention, churn, and revenue opportunities' },
+    actions:    { t: 'Recommended Actions', s: 'Prioritized actions based on your venue data' },
+    results:    { t: 'Results & Monitoring', s: 'Track how actions are affecting guest behavior and business performance' },
+  };
+  document.getElementById('tb-title').textContent = titles[view].t;
+  document.getElementById('tb-sub').textContent = titles[view].s;
+
+  if (view === 'actions') renderActions();
+  window.scrollTo(0, 0);
+  closeMobileMenu();
+}
+
+/* =========================================================
+   Mobile overflow menu (setup access on tablet/phone)
+   ========================================================= */
+function toggleMobileMenu(e) {
+  if (e) e.stopPropagation();
+  const m = document.getElementById('mobile-menu');
+  m.classList.toggle('open');
+}
+function closeMobileMenu() {
+  const m = document.getElementById('mobile-menu');
+  if (m) m.classList.remove('open');
+}
+document.addEventListener('click', (e) => {
+  const wrap = document.querySelector('.mobile-menu-wrap');
+  if (wrap && !wrap.contains(e.target)) closeMobileMenu();
+});
+
+/* =========================================================
+   Onboarding
+   ========================================================= */
+function saveOnboarding() {
+  const name = document.getElementById('venue-name').value || 'Luna Bistro';
+  const type = document.getElementById('venue-type').value;
+  const role = document.getElementById('venue-role').value;
+  document.getElementById('sb-venue-name').textContent = name;
+  document.getElementById('sb-venue-role').textContent = type + ' · ' + role;
+  toast('Venue profile saved');
+  navigate('connect');
+}
+
+/* =========================================================
+   Data connection
+   ========================================================= */
+function connectSource(key) {
+  state.sourcesConnected[key] = true;
+  const card = document.querySelector(`[data-source="${key}"]`);
+  if (card) {
+    card.classList.add('connected');
+    const pill = card.querySelector('[data-status]');
+    pill.textContent = key === 'crm' ? 'Sample Data Loaded' : 'Connected';
+    pill.classList.add('connected');
+    pill.classList.remove('available');
+    const btn = card.querySelector('button');
+    if (btn) { btn.textContent = 'Connected ✓'; btn.disabled = true; btn.style.opacity = 0.6; }
+  }
+  updateContinueBtn();
+  toast(`${label(key)} connected`);
+}
+
+function label(key) {
+  return ({ pos: 'POS', reservation: 'Reservation system', crm: 'CRM', manual: 'Manual upload' })[key] || key;
+}
+
+function importSample() {
+  ['pos', 'reservation', 'crm'].forEach(connectSource);
+  toast('Sample data imported — Luna Bistro · 3 months of history');
+  updateContinueBtn();
+  setTimeout(() => navigate('dashboard'), 1000);
+}
+
+function updateContinueBtn() {
+  const btn = document.getElementById('continue-dashboard');
+  const anyConnected = Object.values(state.sourcesConnected).some(v => v);
+  btn.disabled = !anyConnected;
+}
+
+/* =========================================================
+   KPI side panel
+   ========================================================= */
+const kpiInfo = {
+  repeat: {
+    title: 'Repeat Guest Rate',
+    value: '32%',
+    delta: '▲ +4 pts vs last month',
+    desc: 'The share of guests who visit Luna Bistro again within 30 days. Repeat guests are typically 3–5× more profitable than one-off diners.',
+    calc: 'repeat_guests_last_30d / unique_guests_last_30d × 100',
+    drivers: ['Lapsed-guest re-engagement campaigns', 'Personalised service for high-value guests', 'Menu freshness cycles'],
+  },
+  churn: {
+    title: 'Guest Churn',
+    value: '18%',
+    delta: '▼ −3 pts (better)',
+    desc: 'Share of previous regulars who haven\'t returned in 45+ days. Lower is better. Monitored weekly so you can intervene before a regular is gone for good.',
+    calc: 'regulars_inactive_45d / total_regulars × 100',
+    drivers: ['Lapsed-guest offers', 'Birthday & anniversary outreach', 'Service-quality trend'],
+  },
+  spend: {
+    title: 'Avg Spend per Returning Guest',
+    value: '118 RON',
+    delta: '▲ +9 RON vs last month',
+    desc: 'Average check size among returning guests. Moving this up reliably through upsells and bundle design is one of the highest-leverage levers in a venue.',
+    calc: 'revenue_returning_guests / returning_visits',
+    drivers: ['Wine & dessert upsell', 'Bundle menu adoption', 'Menu-engineering placement'],
+  },
+  upsell: {
+    title: 'Upsell Conversion',
+    value: '14%',
+    delta: '▲ +2 pts vs last month',
+    desc: 'Share of tables that accept an upsell suggestion (wine pairing, side, dessert). A direct lever on average spend and a good proxy for trained service quality.',
+    calc: 'tables_accepting_upsell / tables_offered_upsell × 100',
+    drivers: ['Server training cadence', 'Menu placement', 'Timing of the suggestion'],
+  },
+};
+
+function openKpi(key) {
+  const info = kpiInfo[key];
+  document.getElementById('panel-title').textContent = info.title;
+  document.getElementById('panel-body').innerHTML = `
+    <div class="big-val">${info.value}</div>
+    <div class="big-delta">${info.delta}</div>
+    <p>${info.desc}</p>
+    <h4>How it's calculated</h4>
+    <div class="calc">${info.calc}</div>
+    <h4>Main drivers DinePilot tracks</h4>
+    <ul style="padding-left:18px; margin:6px 0; color:var(--ink-soft); font-size:13.5px; line-height:1.7;">
+      ${info.drivers.map(d => `<li>${d}</li>`).join('')}
+    </ul>
+    <button class="btn primary block" style="margin-top:18px;" onclick="closePanel(); navigate('chat');">Ask DinePilot about this →</button>
+  `;
+  document.getElementById('panel-overlay').classList.add('open');
+  document.getElementById('side-panel').classList.add('open');
+}
+
+function closePanel() {
+  document.getElementById('panel-overlay').classList.remove('open');
+  document.getElementById('side-panel').classList.remove('open');
+}
+
+/* =========================================================
+   Recommendation → Actions deep link
+   ========================================================= */
+function openRecommendation(key) {
+  const map = { 're-engage': 'a1', 'dessert': 'a2', 'vip': 'a3' };
+  const actionId = map[key];
+  navigate('actions');
+  setTimeout(() => {
+    const row = document.querySelector(`[data-action-id="${actionId}"]`);
+    if (row) {
+      row.classList.add('highlight');
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => row.classList.remove('highlight'), 2400);
+    }
+  }, 120);
+}
+
+/* =========================================================
+   Chat
+   ========================================================= */
+const prewritten = {
+  return: {
+    q: 'Which guests are most likely not to return?',
+    a: `Based on the last 60 days, <strong>23 guests</strong> show churn risk. The strongest signals are fewer recent visits, lower spend than usual, and missed expected return windows. Start with the <strong>top 10 high-value guests</strong> who haven't returned in 45+ days.`,
+    meta: 'Source · CRM + POS, last 60 days',
+  },
+  upsell: {
+    q: 'What upsell opportunity should we test this week?',
+    a: `Your strongest opportunity is <strong>dessert upsell for returning evening guests who already order wine</strong>. This group converts above average and has higher spend elasticity on <strong>Fridays and Saturdays</strong>.`,
+    meta: 'Pattern detected · 8 weeks of POS data',
+  },
+  repeat: {
+    q: 'Why is repeat guest rate decreasing?',
+    a: `Repeat guest rate dropped mostly in <strong>weekday lunch visits</strong>. Returning guests are coming less frequently on <strong>Tuesdays and Wednesdays</strong>. Consider a light re-engagement offer or a lunch-focused loyalty test.`,
+    meta: 'Segment-level view · last 60 days',
+  },
+  weekend: {
+    q: 'Which bookings should we prioritize this weekend?',
+    a: `<strong>6 bookings</strong> this weekend match your top spend segment. 4 are on Friday evening (average historical check: <strong>142 RON</strong>), 2 on Saturday night. Flag them for personalized service — the <em>Marinescu party</em> on Friday 20:00 is a birthday.`,
+    meta: 'Cross-match · Reservations + CRM spend tier',
+  },
+};
+
+function askPrompt(key) {
+  const p = prewritten[key];
+  addMsg(p.q, 'user');
+  setTimeout(() => addMsg(p.a, 'ai', p.meta), 500);
+}
+
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const v = input.value.trim();
+  if (!v) return;
+  addMsg(v, 'user');
+  input.value = '';
+  setTimeout(() => {
+    addMsg(`Thanks for the question. In a full version I'd answer with a specific number and a suggested action based on Luna Bistro's live data. For this demo, try one of the suggested prompts below to see a prepared response.`, 'ai', 'Demo response');
+  }, 500);
+}
+
+function addMsg(text, kind, meta) {
+  const body = document.getElementById('chat-body');
+  const el = document.createElement('div');
+  el.className = 'msg ' + kind;
+  if (kind === 'ai') {
+    el.innerHTML = `
+      <div>
+        <div class="bubble">${text}</div>
+        ${meta ? `<div class="mini-meta">${meta}</div>` : ''}
+        <button class="action-btn" onclick="navigate('actions')">＋ Turn into action</button>
+      </div>
+    `;
+  } else {
+    el.innerHTML = `<div><div class="bubble">${text}</div></div>`;
+  }
+  body.appendChild(el);
+  body.scrollTop = body.scrollHeight;
+}
+
+/* =========================================================
+   Actions
+   ========================================================= */
+function renderActions() {
+  const list = document.getElementById('action-list');
+  const priorityPill = p => ({
+    high: '<span class="priority-pill high">High</span>',
+    med:  '<span class="priority-pill med">Medium</span>',
+    low:  '<span class="priority-pill low">Low</span>',
+  })[p];
+  list.innerHTML = state.actions.map(a => `
+    <div class="action-row" data-action-id="${a.id}">
+      <div class="action-title">
+        <h4>${a.title}</h4>
+        <div class="sub">${a.sub}</div>
+      </div>
+      <div>${priorityPill(a.priority)}</div>
+      <div class="impact-val">${a.impact}</div>
+      <div>
+        <select class="status-select ${a.status === 'done' ? 'done' : a.status === 'in_progress' ? 'progress' : ''}" onchange="updateStatus('${a.id}', this.value)">
+          <option value="planned" ${a.status==='planned'?'selected':''}>Planned</option>
+          <option value="in_progress" ${a.status==='in_progress'?'selected':''}>In progress</option>
+          <option value="done" ${a.status==='done'?'selected':''}>Done</option>
+        </select>
+      </div>
+    </div>
+  `).join('');
+  updateProgress();
+}
+
+function updateStatus(id, value) {
+  const a = state.actions.find(x => x.id === id);
+  if (a) a.status = value;
+  renderActions();
+  if (value === 'done') toast('Nice — action marked as done ✓');
+}
+
+function updateProgress() {
+  const total = state.actions.length;
+  const done = state.actions.filter(a => a.status === 'done').length;
+  document.getElementById('actions-done-count').textContent = done;
+  document.getElementById('actions-total-count').textContent = total;
+  document.getElementById('progress-fill').style.width = (100 * done / total) + '%';
+}
+
+/* =========================================================
+   Toast
+   ========================================================= */
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* init */
+renderActions();
+</script>
+</body>
+</html>
